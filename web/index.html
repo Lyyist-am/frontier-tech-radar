@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>前沿科技雷达 · Frontier Tech Radar</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="9.2" opacity=".28"/>
+        <circle cx="12" cy="12" r="5.6" opacity=".5"/>
+        <path d="M12 12 18.6 7.1" stroke-linecap="round"/>
+        <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+        <circle cx="16.4" cy="8.5" r="1.3" fill="currentColor" stroke="none"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>前沿科技雷达</h1>
+      <span>FRONTIER TECH RADAR</span>
+    </div>
+  </div>
+
+  <div class="search">
+    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2" stroke-linecap="round"/>
+    </svg>
+    <input id="searchInput" type="search" placeholder="搜索标题、摘要或关键词…" autocomplete="off" spellcheck="false">
+    <button class="search-clear" id="searchClear" hidden aria-label="清空">×</button>
+    <kbd>/</kbd>
+  </div>
+
+  <div class="top-actions">
+    <button class="btn btn-primary" id="btnFetch">
+      <span class="dot-live" id="fetchDot"></span><span id="fetchLabel">立即抓取</span>
+    </button>
+    <button class="btn" id="btnSources">来源管理</button>
+    <button class="btn" id="btnSettings">设置</button>
+    <button class="btn icon" id="btnTheme" aria-label="切换主题" title="切换主题">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>
+        <circle cx="12" cy="12" r="4.2"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<div class="progress-line" id="progressLine" hidden><span></span></div>
+
+<section class="statbar">
+  <div class="stat"><span class="label">今日新增</span><b id="statToday">0</b></div>
+  <div class="stat"><span class="label">累计收录</span><b id="statTotal">0</b></div>
+  <div class="stat"><span class="label">未读</span><b id="statUnread">0</b></div>
+  <div class="stat"><span class="label">关键词命中</span><b id="statMatched">0</b></div>
+  <div class="stat"><span class="label">来源</span><b id="statSources">0</b></div>
+  <div class="stat-text" id="lastFetch">尚未抓取</div>
+  <div class="stat-text fetch-state" id="fetchState" hidden></div>
+</section>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="side-block">
+      <div class="side-title">视图</div>
+      <nav class="nav" id="viewNav">
+        <button class="nav-item active" data-view="all"><span>全部资讯</span><i id="cntAll">0</i></button>
+        <button class="nav-item" data-view="unread"><span>未读</span><i id="cntUnread">0</i></button>
+        <button class="nav-item" data-view="matched"><span>关键词命中</span><i id="cntMatched">0</i></button>
+        <button class="nav-item" data-view="starred"><span>星标</span><i id="cntStar">0</i></button>
+      </nav>
+    </div>
+
+    <div class="side-block">
+      <div class="side-title">来源 <button class="link" id="btnManageSources">管理</button></div>
+      <div class="source-list" id="sourceList"></div>
+    </div>
+
+    <div class="side-block">
+      <div class="side-title">关注关键词 <button class="link" id="btnKeywords">编辑</button></div>
+      <div class="kw-cloud" id="keywordCloud"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="toolbar">
+      <div class="seg" id="rangeSeg">
+        <button data-days="1" class="active">24 小时</button>
+        <button data-days="3">3 天</button>
+        <button data-days="7">7 天</button>
+        <button data-days="0">全部</button>
+      </div>
+      <div class="toolbar-right">
+        <label class="switch">
+          <input type="checkbox" id="onlyMatched">
+          <span>只看命中</span>
+        </label>
+        <select id="sortSel" class="select">
+          <option value="desc">最新优先</option>
+          <option value="asc">最早优先</option>
+        </select>
+        <button class="btn tiny" id="btnReadAll">全部标记已读</button>
+      </div>
+    </div>
+
+    <div class="result-meta">
+      <span id="resultCount">正在加载…</span>
+      <span id="activeFilter" class="active-filter"></span>
+    </div>
+
+    <div class="list" id="list"></div>
+
+    <div class="empty" id="empty" hidden>
+      <div class="radar-empty"><span></span><span></span><span></span><i></i></div>
+      <h3 id="emptyTitle">这里还没有内容</h3>
+      <p id="emptyDesc">点击右上角「立即抓取」，从已添加的来源拉取最新科技资讯。</p>
+      <div class="empty-actions">
+        <button class="btn btn-primary" id="btnEmptyFetch">立即抓取</button>
+        <button class="btn" id="btnEmptySources">添加来源</button>
+      </div>
+    </div>
+
+    <div class="loadmore"><button class="btn" id="btnMore" hidden>加载更多</button></div>
+  </main>
+</div>
+
+<!-- ============ 来源管理 ============ -->
+<div class="modal" id="modalSources" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card wide">
+    <header class="modal-head">
+      <div>
+        <h2>来源管理</h2>
+        <p>支持 RSS / Atom 订阅地址，也支持直接填任意资讯列表页（自动抽取文章链接）。</p>
+      </div>
+      <button class="x" data-close aria-label="关闭">×</button>
+    </header>
+    <div class="modal-body">
+      <form class="source-form" id="sourceForm">
+        <input type="hidden" id="srcId">
+        <div class="field"><label>名称</label><input id="srcName" placeholder="例如：量子位" required></div>
+        <div class="field grow"><label>网址</label><input id="srcUrl" placeholder="https://example.com/feed" required></div>
+        <div class="field"><label>分类</label>
+          <input id="srcCategory" placeholder="AI / 科技 / 科研" list="catList">
+          <datalist id="catList"><option value="AI"><option value="科技"><option value="海外"><option value="科研"></datalist>
+        </div>
+        <div class="field"><label>类型</label>
+          <select id="srcType" class="select">
+            <option value="auto">自动识别</option>
+            <option value="rss">RSS / Atom</option>
+            <option value="html">网页列表</option>
+          </select>
+        </div>
+        <div class="field grow"><label>链接过滤（可选，正则）</label><input id="srcFilter" placeholder="例如：/article/ 或 /p/\\d+"></div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="srcSubmit">添加来源</button>
+          <button type="button" class="btn" id="srcTest">测试抓取</button>
+          <button type="button" class="btn ghost" id="srcReset" hidden>取消编辑</button>
+        </div>
+      </form>
+      <div class="src-table-head">
+        <span>已添加来源</span><span id="srcCount"></span>
+      </div>
+      <div class="src-table" id="srcTable"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 关键词 ============ -->
+<div class="modal" id="modalKeywords" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card">
+    <header class="modal-head">
+      <div>
+        <h2>关注关键词</h2>
+        <p>命中关键词的文章会被高亮，可在左侧快速筛选。</p>
+      </div>
+      <button class="x" data-close aria-label="关闭">×</button>
+    </header>
+    <div class="modal-body">
+      <form class="kw-form" id="kwForm">
+        <input id="kwInput" placeholder="输入关键词，例如：核聚变" autocomplete="off">
+        <button class="btn btn-primary" type="submit">添加</button>
+      </form>
+      <div class="kw-manage" id="kwManage"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 设置 ============ -->
+<div class="modal" id="modalSettings" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card">
+    <header class="modal-head">
+      <div>
+        <h2>抓取设置</h2>
+        <p>修改后立即生效，定时任务由本地服务在后台执行。</p>
+      </div>
+      <button class="x" data-close aria-label="关闭">×</button>
+    </header>
+    <div class="modal-body">
+      <form id="settingsForm" class="settings-form">
+        <label class="row-check">
+          <input type="checkbox" id="setAuto">
+          <div><b>开启自动抓取</b><span>服务运行期间按设定时间自动拉取</span></div>
+        </label>
+        <div class="field-row">
+          <div class="field"><label>每日抓取时间</label><input type="time" id="setTime" value="08:00"></div>
+          <div class="field"><label>间隔小时（0 = 仅每日一次）</label><input type="number" id="setInterval" min="0" max="168" value="0"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>每个来源单次最多条数</label><input type="number" id="setMax" min="5" max="100" value="30"></div>
+          <div class="field"><label>文章保留天数（0 = 永久）</label><input type="number" id="setRetention" min="0" max="3650" value="0"></div>
+        </div>
+        <label class="row-check">
+          <input type="checkbox" id="setOnlyMatched">
+          <div><b>只保留命中关键词的文章</b><span>开启后入库时即过滤，适合只盯前沿方向的场景</span></div>
+        </label>
+        <div class="settings-foot">
+          <button type="submit" class="btn btn-primary">保存设置</button>
+          <a class="link" href="/api/export" download>导出全部数据（JSON）</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
