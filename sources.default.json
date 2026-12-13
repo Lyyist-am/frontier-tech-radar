@@ -1,0 +1,15 @@
+[
+  { "name": "量子位", "url": "https://www.qbitai.com/feed", "category": "AI", "type": "rss" },
+  { "name": "雷峰网", "url": "https://www.leiphone.com/feed", "category": "AI", "type": "rss" },
+  { "name": "IT之家", "url": "https://www.ithome.com/rss/", "category": "科技", "type": "rss" },
+  { "name": "少数派", "url": "https://sspai.com/feed", "category": "科技", "type": "rss" },
+  { "name": "奇客 Solidot", "url": "https://www.solidot.org/index.rss", "category": "科技", "type": "rss" },
+  { "name": "MIT Technology Review", "url": "https://www.technologyreview.com/feed/", "category": "海外", "type": "rss" },
+  { "name": "IEEE Spectrum", "url": "https://spectrum.ieee.org/feeds/feed.rss", "category": "海外", "type": "rss" },
+  { "name": "TechCrunch", "url": "https://techcrunch.com/feed/", "category": "海外", "type": "rss" },
+  { "name": "The Verge", "url": "https://www.theverge.com/rss/index.xml", "category": "海外", "type": "rss" },
+  { "name": "Ars Technica", "url": "https://feeds.arstechnica.com/arstechnica/technology-lab", "category": "海外", "type": "rss" },
+  { "name": "WIRED", "url": "https://www.wired.com/feed/rss", "category": "海外", "type": "rss" },
+  { "name": "Nature", "url": "https://www.nature.com/nature.rss", "category": "科研", "type": "rss" },
+  { "name": "ScienceDaily 科技", "url": "https://www.sciencedaily.com/rss/top/technology.xml", "category": "科研", "type": "rss" }
+]
